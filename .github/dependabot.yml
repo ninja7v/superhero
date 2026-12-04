@@ -1,0 +1,24 @@
+# Dependencies are ranges (>=, <), so upstream releases can break the project with no change on
+# our side. Once a month Dependabot opens one grouped pull request per ecosystem. It touches
+# pyproject.toml / uv.lock or .github/, so CI runs everything on it (docs/TESTING.md).
+version: 2
+updates:
+  # pyproject.toml and uv.lock together, so `uv sync --locked` keeps passing.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    # Fovea is pinned to a commit that was read before use; move it by hand, never automatically.
+    ignore:
+      - dependency-name: fovea-input
+    groups:
+      python-dependencies:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]

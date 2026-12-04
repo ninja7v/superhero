@@ -1,6 +1,7 @@
 """Decide which CI work a change needs. Standard library only: it runs before any install.
 
     python3 .github/scripts/ci_plan.py --event pull_request BASE HEAD
+    python3 .github/scripts/ci_plan.py --event push BEFORE AFTER
 
 Tests are picked by imports: a changed module selects every test file that imports it,
 directly or through other modules or test helpers. A file this script does not recognise

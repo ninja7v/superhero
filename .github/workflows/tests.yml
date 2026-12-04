@@ -1,19 +1,21 @@
 name: tests
 
 # Each run first works out what the change can affect (.github/scripts/ci_plan.py, rules in
-# docs/TESTING.md), then runs only that, for every commit of a pull request. The scheduled
-# and manual runs do everything, bundles included.
+# docs/TESTING.md), then runs only that: every commit of a pull request, or every commit a
+# push to main adds. Manual runs do everything, bundles included.
 # Make "ci-ok" the required status check: it stands for whichever jobs the plan chose.
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
-  schedule:
-    - cron: "17 4 1,15 * *" # the 1st and 15th: a full run against runner-image and upstream drift
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # A push is planned against the commit before it, so each push needs its own run: one
+  # cancelled while queued would leave its changes untested.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -35,14 +37,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # the diff spans every commit of the pull request
+          fetch-depth: 0 # the diff spans every commit of the pull request or push
 
       # Standard library only, so nothing is installed before the decision.
       - id: plan
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }} # empty on scheduled and manual runs
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          # Pull request: its base and head. Push: main before and after (all zeros for a new
+          # branch, unknown after a force push: then everything runs). Manual: unused.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 .github/scripts/ci_plan.py --event "$EVENT" "$BASE" "$HEAD"
 
   lint:

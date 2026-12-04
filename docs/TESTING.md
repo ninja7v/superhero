@@ -8,7 +8,8 @@ uv run pytest tests/test_engine.py     # one area
 ## What a change runs
 
 `.github/scripts/ci_plan.py` reads the diff of the whole pull request (every commit, not just
-the last) and decides what to run. Each run's summary page shows its decision and why.
+the last), or of everything a push to `main` adds, and decides what to run. Each run's summary
+page shows its decision and why.
 
 Lint runs whenever a Python file changed, and in every full run.
 
@@ -28,10 +29,11 @@ Imports are followed both ways. For example, a change to `platform/displays.py` 
 test that uses a display, including through the engine and the app. A deleted module still
 selects the tests that import it, so they fail on the pull request rather than later.
 
-Nothing runs on a push to `main`. On the 1st and 15th of each month, and on demand (*Run
-workflow*), every test runs on all three systems and the bundles are built; these runs are the
-safety net under the pull-request selection. In branch protection, require the single **ci-ok** check: it passes when every job
-the plan chose passed, and skipped jobs do not count against it.
+A push to `main` is planned the same way, from the commit before the push. A push that cannot
+be diffed (a force push, a new branch) runs everything. On demand (*Run workflow*), every test
+runs on all three systems and the bundles are built. In branch protection, require the single
+**ci-ok** check: it passes when every job the plan chose passed, and skipped jobs do not count
+against it.
 
 The "pure logic" list is `PORTABLE` in `ci_plan.py`. Add a file to it only if its behaviour
 cannot depend on the OS: no files, sockets, native libraries or real timing. Where it picks
