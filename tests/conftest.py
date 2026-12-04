@@ -1,6 +1,8 @@
+import contextlib
 import ipaddress
 import os
 import socket
+import sys
 
 import pytest
 
@@ -41,6 +43,21 @@ def isolated_dirs(tmp_path, monkeypatch):
     # Desktop entries and launch at login (platform/launcher.py) live under these.
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg-config"))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg-data"))
+    if sys.platform != "win32":
+        yield
+        return
+    # Launch at login is a registry value on Windows: a throwaway key, not the real Run key.
+    import winreg
+
+    from superhero.platform import launcher
+
+    parent = r"Software\superhero-tests"
+    key = rf"{parent}\{tmp_path.name}"
+    monkeypatch.setattr(launcher, "_RUN_KEY", key)
+    yield
+    for path in (key, parent):  # the parent only once no other test's key is left
+        with contextlib.suppress(OSError):
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, path)
 
 
 def _refuse(what):

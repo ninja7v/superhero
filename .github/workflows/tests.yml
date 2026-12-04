@@ -77,13 +77,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # OpenCV and Qt load these at import time; the Linux runner image does not ship them.
+      # OpenCV and Qt (QtMultimedia: libpulse) load these at import time; the Linux runner
+      # image does not ship them.
       # Xvfb gives the X11 input backend a (virtual, disposable) display to load against.
       - name: Install system libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libglib2.0-0 xvfb xauth
+          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libglib2.0-0 libpulse0 xvfb xauth
 
       - uses: astral-sh/setup-uv@v5
         with:
@@ -123,7 +124,7 @@ jobs:
 
       - name: Install system libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1 libglib2.0-0
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1 libglib2.0-0 libpulse0
 
       - uses: astral-sh/setup-uv@v5
         with:
