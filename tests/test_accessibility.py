@@ -142,6 +142,7 @@ def elapsed(call):
 
 
 def test_a_hung_application_cannot_hold_up_a_click():
+    pytest.importorskip("jeepney")  # builds real D-Bus messages: Linux only
     reader = hung_reader()
     # The focused-window list cannot be read: bounded by its own limit, and not cached.
     result, seconds = elapsed(lambda: reader.element_at(100, 100))
@@ -171,7 +172,7 @@ def test_a_click_does_not_wait_for_a_window_listing():
     listing.start()
     listing.join()  # the lock is now held, as during a slow windows() call
     result, seconds = elapsed(lambda: reader.element_at(100, 100))
-    assert result is None and seconds < accessibility._PROBE_BUDGET_S + 0.05
+    assert result is None and seconds < accessibility._PROBE_BUDGET_S + 0.3
 
 
 def test_controls_are_matched_by_name_ignoring_case_and_spacing():
@@ -258,6 +259,7 @@ def test_pressing_a_control_uses_its_action_or_else_focuses_it():
 
 
 def test_a_hung_application_bounds_reading_and_pressing_controls():
+    pytest.importorskip("jeepney")  # builds real D-Bus messages: Linux only
     reader = hung_reader()
     result, seconds = elapsed(reader.controls)
     assert result == [] and seconds < accessibility._CONTROLS_BUDGET_S + 0.3

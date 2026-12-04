@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 from fovea.events import (
     DoubleBlink,
@@ -266,7 +268,7 @@ def test_injection_failure_disarms_instead_of_crashing():
 @pytest.mark.parametrize(
     ("mode", "spoken", "calls", "outcome"),
     [
-        ("auto", "Copy.", [("keys", "ctrl+c")], "Command"),
+        ("auto", "Copy.", [("keys", "cmd+c" if sys.platform == "darwin" else "ctrl+c")], "Command"),
         ("auto", "Dear Anna", [("type", "Dear Anna ")], "Dictated"),
         ("commands", "Dear Anna", [], "Not a known command"),
         ("dictation", "copy", [("type", "copy ")], "Dictated"),
@@ -275,8 +277,8 @@ def test_injection_failure_disarms_instead_of_crashing():
         ("auto", "scroll down", [("scroll", -6)], "Command"),
     ],
 )
-def test_utterance_routing(mode, spoken, calls, outcome, monkeypatch):
-    monkeypatch.setattr("sys.platform", "linux")
+def test_utterance_routing(mode, spoken, calls, outcome):
+    # The command table is this platform's: lookup() binds sys.platform at import.
     rig = Rig()
     rig.config.voice.mode = mode
     assert rig.engine.handle_utterance(spoken).startswith(outcome)

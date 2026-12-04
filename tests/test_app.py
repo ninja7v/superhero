@@ -1,6 +1,7 @@
 """The whole application, offscreen, with recorded landmarks instead of a camera and model."""
 
 import os
+import plistlib
 import sys
 import time
 from pathlib import Path
@@ -478,7 +479,17 @@ def test_launch_on_start_writes_the_login_entry_for_this_profile(monkeypatch):
         assert not switch.isChecked() and not launcher.autostart_enabled()
         switch.click()
         assert launcher.autostart_enabled()
-        assert "--profile test" in launcher.autostart_path().read_text()  # not the default one
+        if sys.platform == "win32":  # a value under the Run key (a test key: conftest.py)
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, launcher._RUN_KEY) as key:
+                entry = winreg.QueryValueEx(key, launcher._RUN_VALUE)[0]
+        elif sys.platform == "darwin":  # a LaunchAgent, one argument per string
+            agent = plistlib.loads(launcher.autostart_path().read_bytes())
+            entry = " ".join(agent["ProgramArguments"])
+        else:
+            entry = launcher.autostart_path().read_text()
+        assert "--profile test" in entry  # not the default one
         switch.click()
         assert not launcher.autostart_enabled()
     finally:
