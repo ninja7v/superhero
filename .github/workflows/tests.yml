@@ -35,7 +35,7 @@ jobs:
       os: ${{ steps.plan.outputs.os }}
       package: ${{ steps.plan.outputs.package }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the diff spans every commit of the pull request or push
 
@@ -55,8 +55,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-suffix: lint # a small cache of its own; sharing the key would starve the tests'
@@ -75,7 +75,7 @@ jobs:
       matrix:
         os: ${{ fromJSON(needs.changes.outputs.os) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # OpenCV and Qt (QtMultimedia: libpulse) load these at import time; the Linux runner
       # image does not ship them.
@@ -86,7 +86,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgl1 libegl1 libglib2.0-0 libpulse0 xvfb xauth
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true # keeps the wheel built from the pinned Fovea commit between runs
 
@@ -120,13 +120,13 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install system libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1 libglib2.0-0 libpulse0
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-suffix: package # holds PyInstaller too
@@ -146,7 +146,7 @@ jobs:
           test -s dist/superhero/licenses/common/LGPL-3.0.txt
           test -n "$(find dist/superhero -name chevron-down.svg -print -quit)"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: superhero-${{ runner.os }}-${{ runner.arch }}
           path: dist/superhero*
