@@ -43,6 +43,8 @@ def isolated_dirs(tmp_path, monkeypatch):
     # Desktop entries and launch at login (platform/launcher.py) live under these.
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg-config"))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg-data"))
+    if sys.platform == "darwin":  # launch at login is ~/Library/LaunchAgents there
+        monkeypatch.setenv("HOME", str(tmp_path / "home"))
     if sys.platform != "win32":
         yield
         return

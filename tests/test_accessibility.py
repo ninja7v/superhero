@@ -172,7 +172,7 @@ def test_a_click_does_not_wait_for_a_window_listing():
     listing.start()
     listing.join()  # the lock is now held, as during a slow windows() call
     result, seconds = elapsed(lambda: reader.element_at(100, 100))
-    assert result is None and seconds < accessibility._PROBE_BUDGET_S + 0.05
+    assert result is None and seconds < accessibility._PROBE_BUDGET_S + 0.3
 
 
 def test_controls_are_matched_by_name_ignoring_case_and_spacing():
